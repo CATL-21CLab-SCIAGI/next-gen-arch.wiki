@@ -121,7 +121,7 @@ normalization and exact cache/math checks must pass. Worst-position mass and
 the earlier failed worst-position verdict remain recorded. These diagnostics
 do not bound gradient bias for arbitrary advantages or establish capability.
 
-### Qualified launch, 2026-10-09
+### Historical qualified launch, 2026-10-09
 
 Both previous continuation queues were cancelled. Final qualification passed
 for both variants, including the complete 131,072-token resident backward and
@@ -155,3 +155,49 @@ revision `5539f5f05927147b0fef3ff0879c2c4e868c2775`. All 862 tracked snapshot
 blobs and the pinned upstream submodule were additionally verified. Private
 receipts preserve that mapping and runtime evidence without publishing staging
 files or transient local history.
+
+
+### After-update rollout scheduling
+
+The v5 matched recipe explicitly sets `rollout_prefetch_schedule: after_update`
+with actor/learner overlap disabled. The previous no-overlap schedule generated
+and drained the next batch before applying the current update. Its first normal
+production update took 11,751.5 seconds, with 2,436.5 seconds in local next-batch
+drain and 4,307.0 seconds in the subsequent host rendezvous on the reporting
+rank. These durations include rank imbalance and are not an architecture
+comparison or a forecast of steady-state speedup.
+
+The revised schedule consumes the current batch and completes the host
+rendezvous before replay; the next generation starts on demand after the
+optimizer publishes its policy snapshot. A retained legacy prefetched batch
+is consumed once with its original probabilities and RNG provenance. Future
+batches use the newly published policy. The 64-response budget, objective,
+native context and checkpoint state format remain unchanged. Recipes without
+the new key retain the historical schedule.
+
+This revision removes unnecessary work before an update and avoids checkpoint
+drains of a future generation. It does not reduce the number of responses per
+update or the cost of long responses; throughput gains require a measured
+post-relaunch comparison. Production qualification and migration receipts are
+kept separately from this source-level description.
+
+
+### Scheduler qualification and publication, 2026-10-09
+
+Both variants passed fresh eight-rank training and resume controls, including
+flat-batch/evaluation transitions, exact optimizer and per-rank RNG restore,
+checkpoint reload, and next-update equality. Migration from completed legacy
+prefetched batches also passed for both variants: the retained batch was
+consumed exactly once with its original probabilities at policy lag one, and
+new after-update checkpoints had no future actor batch pending. Unchanged
+attention, decoding, objective, optimizer, checkpoint, and native-context
+resource controls were inherited through recorded component and source checks.
+These are execution qualifications, not a benchmark improvement or a measured
+steady-state throughput gain. The prior production runs were gracefully saved
+and paused before the successor admission. Live successor status stays in
+private receipts.
+
+The scheduler revision was published through [PR #5](https://github.com/CATL-21CLab-SCIAGI/next-gen-arch/pull/5)
+as public main commit [`bd694fb`](https://github.com/CATL-21CLab-SCIAGI/next-gen-arch/tree/bd694fbcf2f50c94bd7d8f48c053bba7dec43523).
+Its Git tree `62c128b925ab7a7b79d410e983d5d1faf7246ca0` exactly matches frozen
+qualified revision `b44c34cd72625f8e777f3319a8cb5e4d3fe88d29`.

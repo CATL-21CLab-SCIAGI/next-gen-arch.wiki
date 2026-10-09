@@ -121,6 +121,37 @@ normalization and exact cache/math checks must pass. Worst-position mass and
 the earlier failed worst-position verdict remain recorded. These diagnostics
 do not bound gradient bias for arbitrary advantages or establish capability.
 
-Both previous continuation queues were cancelled. New production admission
-still requires the recorded math-rollout checks; live queue and learner status
-are kept in private run receipts rather than inferred from this page.
+### Qualified launch, 2026-10-09
+
+Both previous continuation queues were cancelled. Final qualification passed
+for both variants, including the complete 131,072-token resident backward and
+update, exact graph/cache controls, gradient/update numerical checks, and
+save/reload/resume with optimizer and RNG state on all eight ranks. Fresh RL
+controllers launched at 04:36 UTC, with eight B300 GPUs per variant, from their
+matched 10B SFT checkpoints. This entry records the qualified launch while
+startup was in progress; the first real production update had not yet been
+confirmed.
+
+Actual training-data canaries used four complete responses per variant. Every
+response ended naturally with EOS; the native context budget remained enabled.
+The behavior/replay checks measured:
+
+| Variant | Completed response tokens | Tokens outside PPO ratio [0.8, 1.2] | Effective sample fraction | Mean importance weight |
+| --- | ---: | ---: | ---: | ---: |
+| Normal | 85,163 | 0.135% | 99.913% | 0.999947 |
+| 2-simplicial | 130,435 | 0.108% | 99.914% | 0.999865 |
+
+These are execution and importance-sampling diagnostics from training data.
+They establish neither a benchmark score nor an architectural advantage.
+Long responses remain possible, and live learning health requires monitoring
+actual production updates.
+
+The qualified [public implementation](https://github.com/CATL-21CLab-SCIAGI/next-gen-arch/tree/aa2add2f11af3508559109c2ab45964bd3cfe22f)
+and [matched recipe](https://github.com/CATL-21CLab-SCIAGI/next-gen-arch/blob/aa2add2f11af3508559109c2ab45964bd3cfe22f/recipes/limite/full_math_rl_native_context.yaml)
+were published through [PR #4](https://github.com/CATL-21CLab-SCIAGI/next-gen-arch/pull/4).
+Public squash commit `aa2add2f11af3508559109c2ab45964bd3cfe22f` has exactly the
+same Git tree (`45e651e749c1ba47fb326a57f8867533dbff574b`) as immutable run
+revision `5539f5f05927147b0fef3ff0879c2c4e868c2775`. All 862 tracked snapshot
+blobs and the pinned upstream submodule were additionally verified. Private
+receipts preserve that mapping and runtime evidence without publishing staging
+files or transient local history.
